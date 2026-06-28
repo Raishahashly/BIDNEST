@@ -1,0 +1,99 @@
+.admin-dashboard-page {
+  padding-top: 100px;
+  padding-bottom: 60px;
+  background-color: var(--background);
+  min-height: 100vh;
+}
+
+.dashboard-banner.admin {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); /* Dark charcoal theme for admin */
+}
+
+/* Stats Cards helpers */
+.stat-icon.users {
+  background-color: #e0f2fe;
+  color: #0369a1;
+}
+
+/* Tables style */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.admin-table th {
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background-color: var(--background);
+}
+
+.admin-table td {
+  font-size: 0.9rem;
+}
+
+/* Admin action buttons */
+.admin-action-btn {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: var(--transition);
+}
+
+.admin-action-btn.delete {
+  background-color: var(--danger-light);
+  color: var(--danger);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.admin-action-btn.delete:hover {
+  background-color: var(--danger);
+  color: var(--white);
+}
+
+.admin-action-btn.verify {
+  background-color: var(--success-light);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.admin-action-btn.verify:hover {
+  background-color: var(--success);
+  color: var(--white);
+}
+
+.admin-action-btn.unverify {
+  background-color: var(--background);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
+
+.admin-action-btn.unverify:hover {
+  background-color: var(--danger-light);
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+@media (max-width: 900px) {
+  .admin-table th:nth-child(3),
+  .admin-table td:nth-child(3),
+  .admin-table th:nth-child(4),
+  .admin-table td:nth-child(4),
+  .admin-table th:nth-child(5),
+  .admin-table td:nth-child(5) {
+    display: none; /* Hide location, budget, and client on mobile admin tables */
+  }
+}

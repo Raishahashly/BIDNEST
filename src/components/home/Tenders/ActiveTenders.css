@@ -1,0 +1,25 @@
+.active-tenders{
+
+    padding:80px 70px;
+
+    background:white;
+
+}
+
+.active-tenders h2{
+
+    margin-bottom:35px;
+
+    color:#123B72;
+
+}
+
+.tender-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(4,1fr);
+
+    gap:25px;
+
+}
