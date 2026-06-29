@@ -1,6 +1,6 @@
 import "./Register.css";
 import { useState } from "react";
-import { register } from "../../services/authService";
+import { register, verifyRegisterOtp, resendOtp } from "../../services/authService";
 import { useNavigate, Link } from "react-router-dom";
 import { useToast } from "../../context/ToastContext";
 
@@ -20,6 +20,10 @@ function Register() {
     const { showToast } = useToast();
     const [loading, setLoading] = useState(false);
     const [errorMsg, setErrorMsg] = useState("");
+    const [showOtpModal, setShowOtpModal] = useState(false);
+    const [otp, setOtp] = useState("");
+    const [otpLoading, setOtpLoading] = useState(false);
+    const [otpError, setOtpError] = useState("");
     const [user, setUser] = useState({
         name: "",
         email: "",
@@ -62,6 +66,33 @@ function Register() {
         }));
     };
 
+    const handleVerifyOtp = async () => {
+        setOtpLoading(true);
+        setOtpError("");
+        try {
+            await verifyRegisterOtp(user.email, otp);
+            showToast("Email verified successfully! Please login.", "success");
+            setShowOtpModal(false);
+            navigate("/login");
+        } catch (error) {
+            console.error(error);
+            setOtpError(error.response?.data?.message || "Invalid or expired OTP. Please try again.");
+        } finally {
+            setOtpLoading(false);
+        }
+    };
+
+    const handleResendOtp = async () => {
+        try {
+            await resendOtp(user.email);
+            showToast("Verification code resent to your email!", "success");
+            setOtp("");
+            setOtpError("");
+        } catch (error) {
+            showToast("Failed to resend code. Please try again.", "error");
+        }
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
@@ -86,8 +117,8 @@ function Register() {
                 localStorage.setItem("mock_providers", JSON.stringify(currentProvs));
             }
 
-            showToast("Registration Successful! Please login.", "success");
-            navigate("/login");
+            showToast("Registration successful! OTP sent to your email.", "success");
+            setShowOtpModal(true);
         } catch (error) {
             console.error(error);
             setErrorMsg(error.response?.data?.message || "Registration Failed. Please try again.");
@@ -276,6 +307,62 @@ function Register() {
                     </p>
                 </form>
             </div>
+
+            {showOtpModal && (
+                <div className="modal-overlay">
+                    <div className="modal-content fade-in" style={{ maxWidth: "400px", padding: "2.5rem", borderRadius: "16px", background: "var(--background-card)", boxShadow: "0 20px 40px rgba(0,0,0,0.3)" }}>
+                        <h2 style={{ textAlign: "center", marginBottom: "1rem", color: "var(--text-primary)" }}>Verify Your Email</h2>
+                        <p style={{ textAlign: "center", fontSize: "0.9rem", color: "var(--text-secondary)", marginBottom: "2rem" }}>
+                            We've sent a 6-digit verification code to <strong style={{ color: "var(--text-primary)" }}>{user.email}</strong>. Please enter it below.
+                        </p>
+                        
+                        {otpError && (
+                            <div style={{ background: "rgba(239, 68, 68, 0.1)", color: "#ef4444", padding: "0.75rem", borderRadius: "8px", fontSize: "0.85rem", textAlign: "center", marginBottom: "1rem" }}>
+                                {otpError}
+                            </div>
+                        )}
+                        
+                        <input 
+                            type="text" 
+                            maxLength="6"
+                            placeholder="0 0 0 0 0 0"
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                            style={{ 
+                                width: "100%", 
+                                padding: "1rem", 
+                                fontSize: "1.5rem", 
+                                textAlign: "center", 
+                                letterSpacing: "0.5rem", 
+                                borderRadius: "8px", 
+                                border: "1px solid var(--border-color)", 
+                                background: "var(--background-main)", 
+                                color: "var(--text-primary)",
+                                marginBottom: "1.5rem" 
+                            }}
+                        />
+                        
+                        <button 
+                            onClick={handleVerifyOtp}
+                            disabled={otpLoading || otp.length !== 6}
+                            className="btn-primary"
+                            style={{ width: "100%", padding: "1rem", borderRadius: "8px", marginBottom: "1rem" }}
+                        >
+                            {otpLoading ? "Verifying..." : "Verify Code"}
+                        </button>
+                        
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem" }}>
+                            <span style={{ color: "var(--text-secondary)" }}>Didn't receive code?</span>
+                            <button 
+                                onClick={handleResendOtp}
+                                style={{ background: "none", border: "none", color: "var(--primary-color)", fontWeight: "600", cursor: "pointer", padding: 0 }}
+                            >
+                                Resend OTP
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

@@ -4,12 +4,13 @@ import { FaUserCircle, FaStar, FaRegTimesCircle } from "react-icons/fa";
 import { MdVerified } from "react-icons/md";
 import { FiMapPin, FiActivity, FiTag, FiPhone, FiDollarSign } from "react-icons/fi";
 import { useToast } from "../../../context/ToastContext";
+import { inviteProvider } from "../../../services/userService";
 
 function SpecialistCard({ provider }) {
   const [showProfileModal, setShowProfileModal] = useState(false);
   const { showToast } = useToast();
 
-  const handleInvite = () => {
+  const handleInvite = async () => {
     const storedUser = localStorage.getItem("user");
     if (!storedUser) {
       showToast("Please login as a customer to invite specialists.", "warning");
@@ -22,6 +23,9 @@ function SpecialistCard({ provider }) {
         showToast("Only customers can invite specialists to bid on requests.", "warning");
         return;
       }
+
+      // Send actual email invitation via backend
+      await inviteProvider(provider.id, user.id);
 
       // Create a mock notification for the provider
       const notifs = JSON.parse(localStorage.getItem("mock_notifications") || "[]");

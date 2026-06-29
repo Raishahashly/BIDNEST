@@ -48,6 +48,11 @@ public class User {
     private String about;
     private Double startingPrice;
     private Boolean verified;
+    
+    // OTP and verification fields
+    private String emailOtpCode;
+    private LocalDateTime emailOtpExpiry;
+    private Boolean emailVerified;
 
 }
 

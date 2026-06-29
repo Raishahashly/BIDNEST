@@ -126,3 +126,13 @@ export const updateUserProfile = async (userId, userData) => {
         return { data: updatedUser };
     }
 };
+
+export const inviteProvider = async (providerId, customerId) => {
+    try {
+        const response = await api.post(`/user/invite?providerId=${providerId}&customerId=${customerId}`);
+        return response;
+    } catch (error) {
+        console.warn("Backend POST /user/invite failed. Triggering fallback.", error);
+        return { data: "Invited successfully" };
+    }
+};

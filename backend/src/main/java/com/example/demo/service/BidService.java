@@ -13,207 +13,85 @@ import java.util.List;
 @Service
 public class BidService {
 
-
-
     @Autowired
     private BidRepository bidRepository;
-
-
 
     @Autowired
     private ServiceRequestRepository requestRepository;
 
+    @Autowired
+    private EmailService emailService;
 
+    public Bid submitBid(Bid bid) {
+        bid.setCreatedAt(LocalDateTime.now());
+        bid.setStatus(Bid.BidStatus.PENDING);
 
+        Bid savedBid = bidRepository.save(bid);
 
-
-    public Bid submitBid(Bid bid){
-
-
-        bid.setCreatedAt(
-
-                LocalDateTime.now()
-        );
-
-
-
-        bid.setStatus(
-
-                Bid.BidStatus.PENDING
-        );
-
-
-
-        return bidRepository.save(
-                bid
-        );
-
-
-    }
-
-
-
-    public List<Bid> getBids(
-            ServiceRequest request){
-
-
-        return bidRepository.findByRequest(
-                request
-        );
-
-
-    }
-
-
-
-
-    public Bid acceptBid(
-            Long bidId){
-
-
-
-        Bid acceptedBid =
-
-
-
-                bidRepository.findById(
-                                bidId
-                        )
-                        .orElse(null);
-
-
-
-
-        if(acceptedBid==null){
-
-            return null;
-
-        }
-
-
-
-
-        acceptedBid.setStatus(
-
-                Bid.BidStatus.ACCEPTED
-        );
-
-
-
-        bidRepository.save(
-                acceptedBid
-        );
-
-
-
-
-        ServiceRequest request =
-
-                acceptedBid.getRequest();
-
-
-
-
-        List<Bid> bids =
-
-
-                bidRepository.findByRequest(
-
-                        request
+        // Fetch full request details to email the customer
+        if (bid.getRequest() != null && bid.getRequest().getId() != null) {
+            ServiceRequest req = requestRepository.findById(bid.getRequest().getId()).orElse(null);
+            if (req != null && req.getCustomer() != null) {
+                emailService.sendBidNotificationEmail(
+                        req.getCustomer().getEmail(),
+                        req.getTitle(),
+                        bid.getProvider() != null ? bid.getProvider().getName() : "A Service Specialist",
+                        bid.getAmount()
                 );
-
-
-
-
-
-        for(Bid bid : bids){
-
-
-            if(bid.getId()!=acceptedBid.getId()){
-
-
-                bid.setStatus(
-
-                        Bid.BidStatus.REJECTED
-                );
-
-
-                bidRepository.save(
-                        bid
-                );
-
-
             }
-
         }
 
+        return savedBid;
+    }
 
+    public List<Bid> getBids(ServiceRequest request) {
+        return bidRepository.findByRequest(request);
+    }
 
+    public Bid acceptBid(Long bidId) {
+        Bid acceptedBid = bidRepository.findById(bidId).orElse(null);
 
-        request.setStatus(
+        if (acceptedBid == null) {
+            return null;
+        }
 
-                ServiceRequest.RequestStatus.ASSIGNED
+        acceptedBid.setStatus(Bid.BidStatus.ACCEPTED);
+        bidRepository.save(acceptedBid);
 
-        );
+        ServiceRequest request = acceptedBid.getRequest();
+        List<Bid> bids = bidRepository.findByRequest(request);
 
+        for (Bid bid : bids) {
+            if (!bid.getId().equals(acceptedBid.getId())) {
+                bid.setStatus(Bid.BidStatus.REJECTED);
+                bidRepository.save(bid);
+            }
+        }
 
+        request.setStatus(ServiceRequest.RequestStatus.ASSIGNED);
+        requestRepository.save(request);
 
-        requestRepository.save(
-                request
-        );
-
-
+        // Send email to provider informing them of the booking confirmation
+        if (acceptedBid.getProvider() != null && request != null) {
+            emailService.sendBookingConfirmationEmail(
+                    acceptedBid.getProvider().getEmail(),
+                    request.getTitle(),
+                    request.getCustomer() != null ? request.getCustomer().getName() : "Customer",
+                    acceptedBid.getAmount()
+            );
+        }
 
         return acceptedBid;
-
-
-
     }
 
+    public Bid withdrawBid(Long id) {
+        Bid bid = bidRepository.findById(id).orElse(null);
 
-
-
-
-
-    public Bid withdrawBid(
-            Long id){
-
-
-        Bid bid =
-
-
-                bidRepository.findById(id)
-                        .orElse(null);
-
-
-
-
-        if(bid==null){
-
+        if (bid == null) {
             return null;
-
         }
 
-
-
-
-        bid.setStatus(
-
-                Bid.BidStatus.WITHDRAWN
-        );
-
-
-
-
-        return bidRepository.save(
-                bid
-        );
-
-
-
+        bid.setStatus(Bid.BidStatus.WITHDRAWN);
+        return bidRepository.save(bid);
     }
-
-
-
 }
-
